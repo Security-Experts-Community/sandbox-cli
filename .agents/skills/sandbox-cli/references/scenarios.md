@@ -378,7 +378,7 @@ jq -r '."detect.name"' sandbox/rescan/correlated/malware.log | sort -u
 ```
 
 `re-scan` takes a result folder of a previous run (unpacked or not) or a `sandbox_logs.zip`;
-it finds `drakvuf-trace.log.zst` and `tcpdump.pcap` itself. Results go to `./sandbox/rescan/`
+it finds `drakvuf-trace.log.zst` (or `trace.log.zst`) and `tcpdump.pcap` itself. Results go to `./sandbox/rescan/`
 (`rescan_<N>` for several traces, the zip name for archives). Use `-o` to keep runs apart.
 
 ### Run rule tests

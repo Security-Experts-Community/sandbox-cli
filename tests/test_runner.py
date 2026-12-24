@@ -144,20 +144,22 @@ def test_missing_report_is_a_failure(tmp_path: Path) -> None:
 
 
 class TestOpenTrace:
-    def test_directory(self, tmp_path: Path) -> None:
-        (tmp_path / "drakvuf-trace.log.zst").write_bytes(b"trace")
+    @pytest.mark.parametrize("trace_name", ["drakvuf-trace.log.zst", "trace.log.zst"])
+    def test_directory(self, tmp_path: Path, trace_name: str) -> None:
+        (tmp_path / trace_name).write_bytes(b"trace")
         (tmp_path / "tcpdump.pcap").write_bytes(b"pcap")
 
         async def check() -> None:
             async with open_trace(tmp_path) as (trace, pcap):
-                assert (trace.name, pcap.name) == ("drakvuf-trace.log.zst", "tcpdump.pcap")
+                assert (trace.name, pcap.name) == (trace_name, "tcpdump.pcap")
 
         asyncio.run(check())
 
-    def test_zip_is_extracted_and_cleaned_up(self, tmp_path: Path) -> None:
+    @pytest.mark.parametrize("trace_name", ["drakvuf-trace.log.gz", "trace.log.zst"])
+    def test_zip_is_extracted_and_cleaned_up(self, tmp_path: Path, trace_name: str) -> None:
         archive = tmp_path / "sandbox_logs.zip"
         with zipfile.ZipFile(archive, "w") as zf:
-            zf.writestr("drakvuf-trace.log.gz", b"trace")
+            zf.writestr(trace_name, b"trace")
             zf.writestr("tcpdump.pcap", b"pcap")
 
         async def check() -> Path:
@@ -173,7 +175,9 @@ class TestOpenTrace:
         [
             ({"tcpdump.pcap": b"p"}, "No drakvuf-trace"),
             ({"drakvuf-trace.log.zst": b"", "tcpdump.pcap": b"p"}, "Empty"),
+            ({"trace.log.zst": b"", "tcpdump.pcap": b"p"}, "Empty"),
             ({"drakvuf-trace.log.zst": b"t"}, "No tcpdump.pcap"),
+            ({"trace.log.zst": b"t"}, "No tcpdump.pcap"),
         ],
     )
     def test_bad_archives(self, tmp_path: Path, members: dict[str, bytes], error: str) -> None:
@@ -314,10 +318,11 @@ def test_json_reporter_prints_one_line_per_job(tmp_path: Path, monkeypatch: pyte
     assert record["out_dir"] == str(tmp_path / "a")
 
 
-def test_open_trace_finds_unpacked_raw(tmp_path: Path) -> None:
+@pytest.mark.parametrize("trace_name", ["drakvuf-trace.log.zst", "trace.log.zst"])
+def test_open_trace_finds_unpacked_raw(tmp_path: Path, trace_name: str) -> None:
     raw = tmp_path / "raw"
     raw.mkdir()
-    (raw / "drakvuf-trace.log.zst").write_bytes(b"trace")
+    (raw / trace_name).write_bytes(b"trace")
     (raw / "tcpdump.pcap").write_bytes(b"pcap")
 
     async def check() -> None:

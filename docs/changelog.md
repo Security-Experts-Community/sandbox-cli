@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Support for `trace.log.zst` alongside `drakvuf-trace.log.zst` and `drakvuf-trace.log.gz`
+  in `unpack` and `scanner re-scan`
 - `scan` and `scan-new` take `--key` several times and spread the files over these sandboxes:
   a sandbox takes the next file as soon as it has a free slot (`max-workers`), so faster
   sandboxes take more files; an unreachable sandbox hands its files to the others

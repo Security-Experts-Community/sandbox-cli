@@ -19,7 +19,7 @@ from sandbox_cli.core.scan import ScanType
 from sandbox_cli.services.scanner.kinds.base import ScanKind, full_scan_options
 from sandbox_cli.services.scanner.pipeline.jobs import ScanJob, Submission, unique_names
 from sandbox_cli.services.scanner.requests import RescanRequest
-from sandbox_cli.services.unpack import RAW_DIR
+from sandbox_cli.services.unpack import RAW_DIR, TRACE_LOG_NAMES
 
 if TYPE_CHECKING:
     from ptsandbox import Sandbox
@@ -29,7 +29,6 @@ if TYPE_CHECKING:
 
 __all__ = ["Rescan", "check_traces", "open_trace", "out_dir_names"]
 
-_TRACE_LOG_NAMES = ("drakvuf-trace.log.zst", "drakvuf-trace.log.gz")
 _PCAP_NAME = "tcpdump.pcap"
 DEFAULT_WAIT_TIMEOUT = 300
 
@@ -39,20 +38,20 @@ def _find_trace_files(trace_dir: Path) -> tuple[Path, Path]:
     Trace and pcap of a result folder: in the folder itself, or in ``raw/`` after unpacking.
     """
     for base in (trace_dir, trace_dir / RAW_DIR):
-        drakvuf_trace = next((base / n for n in _TRACE_LOG_NAMES if (base / n).is_file()), None)
+        drakvuf_trace = next((base / n for n in TRACE_LOG_NAMES if (base / n).is_file()), None)
         if drakvuf_trace is not None:
             pcap = base / _PCAP_NAME
             if not pcap.is_file():
                 raise ScanError(f"{_PCAP_NAME} doesn't exist in {base}")
             return drakvuf_trace, pcap
-    raise ScanError(f"{' or '.join(_TRACE_LOG_NAMES)} doesn't exist in {trace_dir.resolve()}")
+    raise ScanError(f"{' or '.join(TRACE_LOG_NAMES)} doesn't exist in {trace_dir.resolve()}")
 
 
 def _trace_members(archive: Path, zf: ZipFile) -> str:
     members = {info.filename: info for info in zf.infolist()}
-    log_name = next((n for n in _TRACE_LOG_NAMES if n in members), None)
+    log_name = next((n for n in TRACE_LOG_NAMES if n in members), None)
     if log_name is None:
-        raise ScanError(f"No {' or '.join(_TRACE_LOG_NAMES)} in {archive}")
+        raise ScanError(f"No {' or '.join(TRACE_LOG_NAMES)} in {archive}")
     if members[log_name].file_size == 0:
         raise ScanError(f"Empty {log_name} in {archive}")
     if _PCAP_NAME not in members:

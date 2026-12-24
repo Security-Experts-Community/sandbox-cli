@@ -5,6 +5,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 import orjson
+import pytest
 import zstandard
 
 from sandbox_cli.services.report import extract_network_from_trace, extract_verdict_from_trace
@@ -24,11 +25,11 @@ def _jsonl(events: list[dict[str, object]]) -> bytes:
     return b"".join(orjson.dumps(e) + b"\n" for e in events)
 
 
-def _make_logs(root: Path) -> None:
+def _make_logs(root: Path, trace_name: str = "drakvuf-trace.log.zst") -> None:
     root.mkdir(parents=True, exist_ok=True)
     (root / "events-correlated.log.gz").write_bytes(gzip.compress(_jsonl(CORRELATED)))
     (root / "events-normalized.log.gz").write_bytes(gzip.compress(_jsonl(NORMALIZED)))
-    (root / "drakvuf-trace.log.zst").write_bytes(zstandard.ZstdCompressor().compress(b"raw trace\n"))
+    (root / trace_name).write_bytes(zstandard.ZstdCompressor().compress(b"raw trace\n"))
     (root / "tcpdump.pcap").write_bytes(b"pcap")
 
 
@@ -57,6 +58,21 @@ def test_unpack_directory(tmp_path: Path) -> None:
     assert not (tmp_path / "events-correlated.log.gz").exists()
 
 
+def test_unpack_new_trace_name(tmp_path: Path) -> None:
+    _make_logs(tmp_path, trace_name="trace.log.zst")
+
+    unpack_trace(tmp_path)
+
+    assert (tmp_path / "drakvuf-trace" / "drakvuf-trace.log").read_bytes() == b"raw trace\n"
+    assert sorted(p.name for p in (tmp_path / "raw").iterdir()) == [
+        "events-correlated.log.gz",
+        "events-normalized.log.gz",
+        "tcpdump.pcap",
+        "trace.log.zst",
+    ]
+    assert not (tmp_path / "trace.log.zst").exists()
+
+
 def test_unpack_zip_extracts_next_to_archive(tmp_path: Path) -> None:
     _make_logs(tmp_path / "src")
     archive = tmp_path / "sandbox_logs.zip"
@@ -76,8 +92,9 @@ def test_report_extractors() -> None:
     assert extract_network_from_trace(trace) == {"C2 beacon"}
 
 
-def test_unpack_is_idempotent(tmp_path: Path) -> None:
-    _make_logs(tmp_path)
+@pytest.mark.parametrize("trace_name", ["drakvuf-trace.log.zst", "trace.log.zst"])
+def test_unpack_is_idempotent(tmp_path: Path, trace_name: str) -> None:
+    _make_logs(tmp_path, trace_name=trace_name)
     unpack_trace(tmp_path)
     first = {p.relative_to(tmp_path): p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
 

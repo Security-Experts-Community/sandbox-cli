@@ -27,15 +27,22 @@ from sandbox_cli.core.exceptions import UnpackError
 from sandbox_cli.services.unpack.plugins.correlation import split_correlated
 from sandbox_cli.services.unpack.plugins.sort_by_plugins import split_normalized
 
-__all__ = ["has_logs", "unpack_results", "unpack_trace"]
+__all__ = ["RAW_DIR", "TRACE_LOG_NAMES", "has_logs", "unpack_results", "unpack_trace"]
 
 RAW_DIR = "raw"
 
+# Raw trace log names.
+TRACE_LOG_NAMES = ("drakvuf-trace.log.zst", "drakvuf-trace.log.gz", "trace.log.zst")
+
 _SOURCES: dict[str, tuple[str, ...]] = {
-    "drakvuf-trace": ("drakvuf-trace.log.gz", "drakvuf-trace.log.zst"),
+    "drakvuf-trace": TRACE_LOG_NAMES,
     "correlated": ("events-correlated.log.gz",),
     "normalized": ("events-normalized.log.gz",),
     "network": ("tcpdump.pcap",),
+}
+
+_TARGET_NAMES: dict[str, str] = {
+    "drakvuf-trace": "drakvuf-trace.log",
 }
 
 _PLUGINS: tuple[tuple[str, Callable[[Path], None]], ...] = (
@@ -103,7 +110,7 @@ def unpack_trace(trace: Path) -> Path:
             continue
 
         if src.suffix in {".gz", ".zst"}:
-            _decompress(src, out_dir / src.stem)
+            _decompress(src, out_dir / _TARGET_NAMES.get(directory, src.stem))
             if src.parent != raw:
                 src.replace(raw / src.name)
         else:

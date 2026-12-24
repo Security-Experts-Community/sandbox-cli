@@ -7,7 +7,7 @@ After the behavioral analysis, you can download the analysis results which inclu
 - `events-correlated.log.gz` - verdicts. In this case, `Trojan.Win32.Generic.a`;
 - `tcpdump.pcap` - a file with network events in `pcap` format;
 - `events-normalized.log.gz` - enriched events received from the analysis system;
-- `drakvuf-trace.log.zst` - raw data from the analysis system;
+- `drakvuf-trace.log.zst` (or `trace.log.zst`) - raw data from the analysis system;
 
 ![Download analysis results](../images/download-analysis-results.png){ width="380" loading=lazy }
 

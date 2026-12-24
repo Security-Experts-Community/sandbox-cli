@@ -33,7 +33,7 @@ When one task has several runs on the same image (files extracted from an archiv
 | `scan_config.json` | scans — key name and sandbox options, used by `browser` and `report` |
 | `events-correlated.log.gz` | logs |
 | `events-normalized.log.gz` | logs |
-| `drakvuf-trace.log.zst` | logs (raw drakvuf trace, older sandboxes use `.gz`) |
+| `drakvuf-trace.log.zst` / `trace.log.zst` | logs (raw drakvuf trace; `.gz` is also accepted) |
 | `tcpdump.pcap` | logs |
 | screenshots / video files | scans always, `download -v` |
 | `artifacts/<guest path>` | `-f` / `-A` — files dropped during analysis |

@@ -68,8 +68,8 @@ Usage: sandbox-cli scanner re-scan [OPTIONS] TRACES
 Send traces to re-scan.
 
 ╭─ Arguments ──────────────────────────────────────────────────────────────────╮
-│ *  TRACES  Path to folder with drakvuf-trace.log.zst and tcpdump.pcap or     │
-│            sandbox_logs.zip [required]                                       │
+│ *  TRACES  Path to folder with drakvuf-trace.log.zst or trace.log.zst and    │
+│            tcpdump.pcap or sandbox_logs.zip [required]                       │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ╭─ Parameters ─────────────────────────────────────────────────────────────────╮
 │ --rules -r          The path to the folder with the rules, a platform alias  │

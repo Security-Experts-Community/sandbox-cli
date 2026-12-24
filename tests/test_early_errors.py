@@ -98,12 +98,13 @@ def test_rules_compile_needs_a_raw_rules_folder(sample: Path, tmp_path: Path) ->
     assert "is not a folder with raw rules" in result.stdout + result.stderr
 
 
-def test_bad_traces_are_listed_together(tmp_path: Path) -> None:
+@pytest.mark.parametrize("trace_name", ["drakvuf-trace.log.zst", "trace.log.zst"])
+def test_bad_traces_are_listed_together(tmp_path: Path, trace_name: str) -> None:
     empty_dir = tmp_path / "empty"
     empty_dir.mkdir()
     archive = tmp_path / "logs.zip"
     with zipfile.ZipFile(archive, "w") as zf:
-        zf.writestr("drakvuf-trace.log.zst", b"trace")
+        zf.writestr(trace_name, b"trace")
 
     code, record = _run("scanner", "re-scan", str(empty_dir), str(archive))
 

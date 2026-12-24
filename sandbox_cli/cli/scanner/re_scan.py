@@ -29,7 +29,10 @@ async def re_scan(
     traces: Annotated[
         list[Path],
         Parameter(
-            help="Path to folder with **drakvuf-trace.log.zst and tcpdump.pcap** or **sandbox_logs.zip**",
+            help=(
+                "Path to folder with **drakvuf-trace.log.zst or trace.log.zst and tcpdump.pcap** "
+                "or **sandbox_logs.zip**"
+            ),
             converter=trace_converter,
             validator=trace_validator,
         ),

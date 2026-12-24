@@ -2537,6 +2537,8 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 </ul>
 <h3 id="added">Added</h3>
 <ul>
+<li>Support for <code>trace.log.zst</code> alongside <code>drakvuf-trace.log.zst</code> and <code>drakvuf-trace.log.gz</code>
+  in <code>unpack</code> and <code>scanner re-scan</code></li>
 <li><code>scan</code> and <code>scan-new</code> take <code>--key</code> several times and spread the files over these sandboxes:
   a sandbox takes the next file as soon as it has a free slot (<code>max-workers</code>), so faster
   sandboxes take more files; an unreachable sandbox hands its files to the others</li>
